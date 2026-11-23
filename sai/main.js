@@ -1,8 +1,9 @@
 // ============================================================
 // 1) ESTADO — los datos reales se cargan desde Supabase
 // ============================================================
-const SEDES = ["", "Morelia", "Toluca", "Narvarte", "Tijuana", "Santa Fe"];
+const SEDES = ["", "Morelia", "Toluca", "Narvarte", "Tijuana", "Santa Fe", "Polanco"];
 let allRows = [];
+let filteredRows = [];
 
 function calcularTotal(subtotal, iva) {
   const sub = Number(subtotal) || 0;
@@ -109,7 +110,7 @@ function initFilters() {
 // 4) FILTRADO
 // ============================================================
 function applyFilters() {
-  let rows = [...allRows];
+  let rows = allRows.filter(r => normalizarTexto(r.marca) === "sanare");
 
   // Las sedes solamente pueden ver registros de su propia sede.
   if (currentUser && currentUser.role === "sede") {
@@ -145,7 +146,7 @@ function applyFilters() {
 
   const rowsParaDashboard = rows;
 
-  if ($("filtroSede").value) {
+  if (currentUser?.role === "admin" && $("filtroSede").value) {
     rows = rows.filter(
       r =>
         normalizarTexto(r.sede) ===
@@ -160,19 +161,27 @@ function applyFilters() {
   if (typeof renderExecutiveDashboard === "function") {
     renderExecutiveDashboard(rowsParaDashboard);
   }
+  if (typeof renderLmpTable === "function") renderLmpTable();
 }
 
 // ============================================================
 // 5) KPIs
 // ============================================================
 function renderKPIs(rows) {
-  const subtotal = rows.reduce(
-    (a, r) => a + (r.montoServicio || 0),
+  const montoSanare = rows.reduce(
+    (a, r) => a + (Number(r.montoServicio) || 0),
+    0
+  );
+  const rowsLmp = typeof filasLmpFiltradas === "function" ? filasLmpFiltradas() : [];
+  const montoLmp = rowsLmp.reduce(
+    (a, r) => a + (Number(r.montoServicio) || 0),
     0
   );
 
-  $("kpiSubtotal").textContent = rows.length;
-  $("kpiSubtotalMonto").textContent = formatearMoneda(subtotal);
+  $("kpiSubtotal").textContent = rows.length + rowsLmp.length;
+  $("kpiSubtotalMonto").textContent = formatearMoneda(montoSanare + montoLmp);
+  $("kpiLmpMonto").textContent = formatearMoneda(montoLmp);
+  $("kpiLmpRegistros").textContent = `${rowsLmp.length} registro(s) LMP`;
   $("contadorFilas").textContent = `${rows.length} registros`;
 }
 
@@ -511,13 +520,22 @@ function mapRegistroSupabase(r) {
 
 async function cargarRegistros() {
   try {
-    const { data, error } = await supabaseClient
-      .from("cotizaciones")
-      .select("*");
+    const data = [];
+    const pageSize = 1000;
+    for (let offset = 0; ; offset = data.length) {
+      let consulta = supabaseClient.from("cotizaciones").select("*", { count: "exact" });
+      if (currentUser?.role === "sede") consulta = consulta.eq("sede", currentUser.sede);
+      const { data: page, error, count } = await consulta
+        .order("id", { ascending: true })
+        .range(offset, offset + pageSize - 1);
+      if (error) throw error;
+      data.push(...(page || []));
+      if (count === null || count === undefined) throw new Error("No se pudo comprobar el total de registros.");
+      if (data.length >= count) break;
+      if (!page?.length) throw new Error("No se pudieron cargar todos los registros.");
+    }
 
-    if (error) throw error;
-
-    allRows = (data || [])
+    allRows = data
       .map(mapRegistroSupabase)
       .sort((a, b) =>
         (b.fechaInfusion || "").localeCompare(a.fechaInfusion || "")

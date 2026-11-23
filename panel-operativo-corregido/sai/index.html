@@ -115,6 +115,14 @@
       </article>
     </div>
 
+    <div class="exec-kpis exec-kpis-lmp">
+      <article class="exec-kpi exec-kpi-lmp">
+        <span>Monto total LMP</span>
+        <strong id="execMontoLmp">$0</strong>
+        <small id="execMontoLmpRegistros">0 registros LMP</small>
+      </article>
+    </div>
+
     </div>
 
     <div id="execTabPivot" class="exec-tab-panel hidden">
@@ -149,6 +157,11 @@
           <span>Subtotal</span>
           <strong id="kpiSubtotal">0</strong>
           <small id="kpiSubtotalMonto">$0</small>
+        </article>
+        <article class="kpi-card accent-green">
+          <span>Monto LMP</span>
+          <strong id="kpiLmpMonto">$0</strong>
+          <small id="kpiLmpRegistros">0 registros LMP</small>
         </article>
       </div>
     </section>
@@ -193,13 +206,15 @@
     <select id="importMarca">
       <option value="SANARÉ">Sanaré</option>
     </select>
+    <button id="btnVistaLmp" class="btn btn-ghost" type="button" aria-pressed="false">LMP</button>
     <button id="btnExportarExcel" class="btn btn-ghost hidden">Exportar Excel</button>
     <button id="btnNuevoRegistro" class="btn btn-primary">Nuevo registro</button>
+    <button id="btnNuevoLmp" class="btn btn-primary hidden" type="button">Nuevo registro LMP</button>
     <input type="file" id="inputExcelFile" accept=".xlsx,.xls" class="hidden" />
   </div>
         <span id="contadorFilas" class="muted">0 registros</span>
       </div>
-      <div class="table-wrap">
+      <div id="tablaSanare" class="table-wrap">
         <table>
           <thead>
             <tr>
@@ -234,6 +249,12 @@
             </tr>
           </thead>
           <tbody id="tablaCotizacionesBody"></tbody>
+        </table>
+      </div>
+      <div id="tablaLmp" class="table-wrap table-lmp hidden">
+        <table>
+          <thead><tr><th>Fecha</th><th>Paciente</th><th>Estudio/Tipo</th><th>Monto</th><th id="lmpSedeHeader" class="hidden">Sede</th><th>Acciones</th></tr></thead>
+          <tbody id="tablaLmpBody"></tbody>
         </table>
       </div>
     </section>
@@ -378,6 +399,30 @@
     <button id="btnBorrarRegistro" class="btn btn-ghost btn-danger">Borrar registro</button>
     <button id="btnGuardarDetalle" class="btn btn-primary">Guardar cambios</button>
   </div>
+</aside>
+
+<div id="drawerLmpBackdrop" class="drawer-backdrop hidden"></div>
+<aside id="drawerLmp" class="drawer hidden" aria-labelledby="tituloDrawerLmp">
+  <div class="drawer-head">
+    <div><div class="eyebrow">LMP</div><h2 id="tituloDrawerLmp">Nuevo registro LMP</h2></div>
+    <button id="btnCerrarLmp" class="btn btn-ghost" type="button">Cerrar</button>
+  </div>
+  <form id="formLmp" class="drawer-body">
+    <section class="drawer-card">
+      <div class="form-grid">
+        <div class="field"><label for="lmpFecha">Fecha</label><input id="lmpFecha" type="date" required /></div>
+        <div class="field grow-2"><label for="lmpPaciente">Paciente</label><input id="lmpPaciente" type="text" required /></div>
+        <div class="field"><label for="lmpEstudio">Estudio/Tipo</label><input id="lmpEstudio" type="text" required /></div>
+        <div class="field"><label for="lmpMonto">Monto</label><input id="lmpMonto" type="number" min="0" step="0.01" required /></div>
+        <div id="lmpSedePerfilCampo" class="field"><label for="lmpSedePerfil">Sede del perfil</label><input id="lmpSedePerfil" type="text" readonly /></div>
+        <div id="lmpSedeAdminCampo" class="field hidden"><label for="lmpSedeAdmin">Sede del registro</label><select id="lmpSedeAdmin"><option>Morelia</option><option>Toluca</option><option>Narvarte</option><option>Tijuana</option><option>Santa Fe</option><option>Polanco</option></select></div>
+      </div>
+    </section>
+    <div class="drawer-footer">
+      <button id="btnBorrarLmp" class="btn btn-ghost btn-danger hidden" type="button">Borrar registro</button>
+      <button id="btnGuardarLmp" class="btn btn-primary" type="submit">Guardar registro</button>
+    </div>
+  </form>
 </aside>
 
 <div id="drawerNuevoBackdrop" class="drawer-backdrop hidden"></div>
@@ -525,6 +570,7 @@
 <script src="Supabaseclient.js"></script>
 <script src="Excelimport.js"></script>
 <script src="nuevoRegistro.js"></script>
+<script src="lmp.js"></script>
 <script src="auth.js"></script>
 <script src="../assets/costosData.js"></script>
 <script src="main.js"></script>

@@ -9,8 +9,9 @@ let mesResumenSAI = (() => {
 
 function publicarResumenSAI() {
   if (window.parent === window || typeof allRows === "undefined") return;
-  const meses = [...new Set(allRows.map(r => claveMes(r.fechaInfusion)).filter(Boolean))].sort();
-  const rowsMes = allRows.filter(r => mesResumenSAI === "all" || claveMes(r.fechaInfusion) === mesResumenSAI);
+  const rowsSai = allRows.filter(r => ["sanare", "lmp"].includes(normalizarTexto(r.marca)));
+  const meses = [...new Set(rowsSai.map(r => claveMes(r.fechaInfusion)).filter(Boolean))].sort();
+  const rowsMes = rowsSai.filter(r => mesResumenSAI === "all" || claveMes(r.fechaInfusion) === mesResumenSAI);
   const facturados = rowsMes.filter(r => r.montoServicio !== null && r.montoServicio !== undefined && r.montoServicio !== "");
   const montoTotal = facturados.reduce((total, r) => total + (Number(r.montoServicio) || 0), 0);
   const meta = 4000000;
@@ -120,6 +121,11 @@ function renderExecutiveDashboard(rows) {
   const rowsConMonto = rowsSedeFiltrada.filter(
     r => r.montoServicio !== null && r.montoServicio !== undefined && r.montoServicio !== ""
   );
+  const rowsLmp = (typeof filasLmpFiltradas === "function" ? filasLmpFiltradas() : [])
+    .filter(r => r.montoServicio !== null && r.montoServicio !== undefined && r.montoServicio !== "");
+  const montoLmp = rowsLmp.reduce((total, r) => total + (Number(r.montoServicio) || 0), 0);
+  $("execMontoLmp").textContent = formatearMoneda(montoLmp);
+  $("execMontoLmpRegistros").textContent = `${rowsLmp.length} registro(s) LMP`;
 
   calcularUtilidadGlobal(rowsConMontoTodas);
 
@@ -129,9 +135,11 @@ function renderExecutiveDashboard(rows) {
 
   // ---- KPI: monto total y ticket promedio (respeta el filtro de sede) ----
   const montoTotal = rowsConMonto.reduce((a, r) => a + (Number(r.montoServicio) || 0), 0);
-  $("execMontoTotal").textContent = formatearMoneda(montoTotal);
-  $("execMontoRegistros").textContent = `${rowsConMonto.length} registro(s) facturado(s)`;
-  $("execTicketPromedio").textContent = formatearMoneda(rowsConMonto.length ? montoTotal / rowsConMonto.length : 0);
+  const montoTotalServicio = montoTotal + montoLmp;
+  const registrosTotalServicio = rowsConMonto.length + rowsLmp.length;
+  $("execMontoTotal").textContent = formatearMoneda(montoTotalServicio);
+  $("execMontoRegistros").textContent = `${registrosTotalServicio} registro(s) facturado(s)`;
+  $("execTicketPromedio").textContent = formatearMoneda(registrosTotalServicio ? montoTotalServicio / registrosTotalServicio : 0);
 
   // ---- Agrupado por sede (siempre con TODAS las sedes, para poder comparar) ----
   const porSede = agruparSumaPorClave(rowsConMontoTodas, r => r.sede);
@@ -146,12 +154,12 @@ function renderExecutiveDashboard(rows) {
 
   // ---- Meta mensual ----
   const meta = 4000000;
-  const pctAvance = montoTotal / meta * 100;
+  const pctAvance = montoTotalServicio / meta * 100;
   $("execMetaAvance").textContent = `${pctAvance.toFixed(1)}%`;
   $("execMetaAvance").style.color = pctAvance >= 100 ? "#37d39a" : pctAvance >= 50 ? "#f59e0b" : "#38bdf8";
-  $("execMetaDetalle").textContent = montoTotal < meta
-    ? `Faltan ${formatearMoneda(meta - montoTotal)} para la meta`
-    : `¡Meta superada por ${formatearMoneda(montoTotal - meta)}!`;
+  $("execMetaDetalle").textContent = montoTotalServicio < meta
+    ? `Faltan ${formatearMoneda(meta - montoTotalServicio)} para la meta`
+    : `¡Meta superada por ${formatearMoneda(montoTotalServicio - meta)}!`;
   $("execMetaBar").style.width = `${Math.min(100, pctAvance)}%`;
   $("execMetaBar").style.background = $("execMetaAvance").style.color;
 

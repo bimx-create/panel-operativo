@@ -95,7 +95,8 @@ button, input, select { font: inherit; }
 .section-head.compact { margin-bottom:.65rem; }
 .section-head h2, .section-head h3 { margin:0; }
 
-.kpi-grid { display:grid; grid-template-columns: minmax(0,1fr); gap:.85rem; max-width: 320px; }
+.kpi-grid { display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:.85rem; max-width: 660px; }
+@media (max-width: 560px) { .kpi-grid { grid-template-columns: 1fr; } }
 .kpi-card {
   background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01));
   border:1px solid rgba(255,255,255,.06); border-radius: 22px; padding:1rem;
@@ -138,6 +139,9 @@ button, input, select { font: inherit; }
 
 .table-wrap { overflow:auto; border-radius: 18px; border:1px solid rgba(148,163,184,.16); }
 .table-wrap table { width:100%; border-collapse: collapse; min-width: 1260px; }
+.table-lmp table { min-width: 640px; }
+.lmp-empty { text-align: center; color: var(--muted) !important; padding: 2rem !important; }
+#btnVistaLmp.active { background: linear-gradient(135deg, #318dff, #225dff); color: #fff; border-color: transparent; }
 .table-wrap th, .table-wrap td { padding:.8rem .75rem; border-bottom:1px solid rgba(148,163,184,.12); }
 .table-wrap th {
   text-align:left; font-size:.78rem; text-transform:uppercase; letter-spacing:.08em; color:#b7cae6;
@@ -368,6 +372,10 @@ html[data-theme="light"] .toast.error { border-color: rgba(220,38,38,.3); backgr
 }
 @media (max-width: 900px) { .exec-kpis-secondary { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 560px) { .exec-kpis-secondary { grid-template-columns: 1fr; } }
+.exec-kpis.exec-kpis-lmp { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: -.5rem; margin-bottom: 0; }
+.exec-kpi-lmp { border-color: rgba(78,163,255,.3); background: linear-gradient(135deg, rgba(78,163,255,.14), rgba(34,211,238,.08)); }
+@media (max-width: 900px) { .exec-kpis.exec-kpis-lmp { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .exec-kpis.exec-kpis-lmp { grid-template-columns: 1fr; } }
 
 /* ============================================================
    TABLA DINÁMICA INTERACTIVA

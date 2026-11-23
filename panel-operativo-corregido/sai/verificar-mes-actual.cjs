@@ -24,7 +24,7 @@ const context = {
   ],
   filteredRows: [],
   document: { querySelectorAll: () => [{ checked: true, value: "SANARÉ" }] },
-  normalizarTexto: value => String(value || "").toLowerCase(),
+  normalizarTexto: value => String(value || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""),
   renderKPIs() {}, renderTable() {},
   renderExecutiveDashboard: rows => { dashboardRows = rows; },
   Date
