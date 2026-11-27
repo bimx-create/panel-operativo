@@ -253,6 +253,7 @@ function exportarRegistrosAExcel() {
     "Sexo": r.sexo || "",
     "Estatus de Paciente": r.estatusPaciente || "",
     "Médicos": r.medicos || "",
+    "KAM": r.kam || "",
     "Tipo de tratamiento": r.tipoTratamiento || "",
     "Aseguradora y/o pago de bolsillo": r.aseguradora || "",
     "Honorario médico": r.honorarioMedico ?? "",
