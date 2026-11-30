@@ -20,7 +20,7 @@
   // Solo estos KAMs deben aparecer en el reporte — lista exacta
   const ALLOWED_KAMS = new Set([
     'ANAYELY TAPIA', 'CLAUDIA', 'DAVID SANTIAGO',
-    'DR. ALAIN RAMÍREZ', 'LIZETE GUADALUPE', 'OSCAR RANGEL'
+    'DR. ALAIN RAMÍREZ', 'LIZETE GUADALUPE'
   ]);
 
   const KNOWN_KAMS = [...ALLOWED_KAMS]; // para inicializar semanas
