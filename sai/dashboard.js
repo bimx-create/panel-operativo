@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 // Dashboard ejecutivo (SOLO ADMIN)
 // ============================================================
 let execUltimaData = null;
@@ -749,21 +749,27 @@ async function calcularUtilidadGlobal(rowsConMontoTodas) {
         .replace(/\s+/g, ' ').trim();
     }
 
-    // Busca el costo unitario de un medicamento/servicio en el catalogo
+    // Busca el costo unitario de un medicamento/servicio en el catalogo.
+    // Cuando hay varios registros con el mismo nombre (precios distintos por proveedor/lote),
+    // se devuelve el MINIMO para evitar sobreestimar el costo y obtener utilidades negativas incorrectas.
     function buscarCostoItem(nombre) {
       var n = norm(nombre);
       if (!n || n.length < 3) return 0;
 
-      // Buscar en el catálogo único (hoja 1)
+      var costos = [];
+      // Buscar en el catalogo unico (hoja 1)
       for (var i = 0; i < catalogoFiltrado.length; i++) {
         var c = catalogoFiltrado[i];
         var desc = norm(c['__EMPTY_1'] || '');
         if (desc && desc.length > 2 && (desc.includes(n) || n.includes(desc))) {
-          return parseFloat(c['__EMPTY_2']) || 0;
+          var costo = parseFloat(c['__EMPTY_2']) || 0;
+          if (costo > 0) costos.push(costo);
         }
       }
 
-      return 0;
+      if (costos.length === 0) return 0;
+      // Usar el costo minimo entre todos los matches (precio de compra mas bajo disponible)
+      return Math.min.apply(null, costos);
     }
 
     // 2. Obtener cotizaciones del panel padre (enviadas via postMessage)
